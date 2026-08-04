@@ -23,6 +23,9 @@ public class XxlJobConfig {
     @Value("${xxl.job.executor.logpath}")
     private String logpath;
 
+    @Value("${xxl.job.accessToken}")
+    private String accessToken;
+
     @Bean
     public XxlJobSpringExecutor xxlJobExecutor() {
         logger.info(">>>>>>>>>>> xxl-job config init.");
@@ -31,6 +34,7 @@ public class XxlJobConfig {
         xxlJobSpringExecutor.setAppname(appname);
         xxlJobSpringExecutor.setPort(port);
         xxlJobSpringExecutor.setLogPath(logpath);
+        xxlJobSpringExecutor.setAccessToken(accessToken);
         return xxlJobSpringExecutor;
     }
 
