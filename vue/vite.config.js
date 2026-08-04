@@ -6,10 +6,6 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      '/login': {
-        target: 'http://localhost:9999',
-        changeOrigin: true,
-      },
       '/api': {
         target: 'http://localhost:9999',
         changeOrigin: true,

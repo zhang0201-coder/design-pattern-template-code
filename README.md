@@ -55,7 +55,7 @@ npm run dev
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| POST | `/login` | 登录，返回 JWT |
+| POST | `/api/login` | 登录，返回 JWT（无需 token） |
 | GET | `/api/users` | 分页查询（需 Bearer token） |
 | GET | `/api/users/{id}` | 详情（Redis 缓存） |
 | POST | `/api/users` | 新增 |

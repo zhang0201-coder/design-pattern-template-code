@@ -16,7 +16,7 @@ public class TestController {
 
     private final UserService userService;
 
-    @PostMapping("/login")
+    @PostMapping("/api/login")
     public Result login(@RequestBody LoginDto  loginDto) {
         return userService.login(loginDto.getUsername(),loginDto.getContent() ,loginDto.getLoginType());
     }
