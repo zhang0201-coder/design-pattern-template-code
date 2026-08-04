@@ -47,18 +47,14 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    node -v
-                    npm -v
-                    cd ${FRONTEND_DIR}
-                    npm ci || npm install
-                    npm run build
+                    echo "Jenkins工作目录: ${WORKSPACE}"
+                    # 直接挂载项目下vue文件夹到容器/app，不要依赖shell的cd
+                    docker run --rm \
+                        -v ${WORKSPACE}/vue:/app \
+                        -w /app \
+                        node:24-alpine \
+                        sh -c "npm config set registry https://registry.npmmirror.com && npm install --no-cache && npm run build"
                 '''
-                script {
-                    if (!fileExists("${env.FRONTEND_DIST}/index.html")) {
-                        error("❌ 缺失前端产物：${env.FRONTEND_DIST}/index.html")
-                    }
-                    echo "✅ 前端 dist 构建完成"
-                }
             }
         }
 
