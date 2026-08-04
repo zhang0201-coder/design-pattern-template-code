@@ -21,6 +21,8 @@
         <springboot.version>4.1.0</springboot.version>
         <lombok.version>1.18.34</lombok.version>
         <annotations.version>13.0</annotations.version>
+        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+        <jjwt.version>0.12.6</jjwt.version>
     </properties>
 
     <dependencyManagement>

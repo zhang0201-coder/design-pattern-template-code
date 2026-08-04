@@ -37,6 +37,10 @@ public class Result {
         return Result.builder().code(CodeType.FAIL).msg(msg).build();
     }
 
+    public static Result unauthorized(String msg) {
+        return Result.builder().code(CodeType.UNAUTHORIZED).msg(msg).build();
+    }
+
     public static Result fail(String template, Object... args) {
         String msg = String.format(template.replace("{}", "%s"), args);
         return Result.builder()
@@ -54,6 +58,8 @@ public class Result {
         private static final Integer SUCCESS = 200;
 
         private static final Integer FAIL = 400;
+
+        private static final Integer UNAUTHORIZED = 401;
     }
 
 }

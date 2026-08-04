@@ -1,20 +1,35 @@
 server:
   port: 9999
+
 spring:
   application:
     name: template-pattern
+  profiles:
+    active: local
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: delFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+jwt:
+  expire-hours: 24
 
 xxl:
   job:
-    # 调度中心地址，你的admin地址
     admin:
       addresses: http://192.168.153.130:9003/xxl-job-admin
-    # 执行器配置
     executor:
       appname: spring-boot-executor
       address:
       ip:
-      port: 9998   # 执行器端口，不要冲突
+      port: 9998
       logpath: logs/xxl-job
       logretentiondays: 30
     accessToken: default_token

@@ -3,8 +3,12 @@ package com.zhang.login.template;
 import com.zhang.common.RedisUtil;
 import com.zhang.common.Result;
 import com.zhang.common.User;
+import com.zhang.config.JwtUtil;
 import com.zhang.login.handle.LoginCheckFactory;
 import com.zhang.login.handle.LoginRequest;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 public abstract class LoginAbstract implements LoginService {
@@ -13,17 +17,19 @@ public abstract class LoginAbstract implements LoginService {
 
     private final RedisUtil redisUtil;
 
+    private final JwtUtil jwtUtil;
+
     public LoginAbstract(
             LoginCheckFactory loginCheckFactory,
-            RedisUtil redisUtil) {
+            RedisUtil redisUtil,
+            JwtUtil jwtUtil) {
         this.loginCheckFactory = loginCheckFactory;
         this.redisUtil = redisUtil;
+        this.jwtUtil = jwtUtil;
     }
 
-    // 让子类实现它自己的登录逻辑
-    public abstract Result doLogin(User user, String content );
+    public abstract Result doLogin(User user, String content);
 
-    // 让子类实现根据什么去查询用户
     public abstract User getUser(String key);
 
     @Override
@@ -33,31 +39,35 @@ public abstract class LoginAbstract implements LoginService {
         if (!Result.isSuccess(doCheck)) {
             return doCheck;
         }
-        Result result = doLogin(user , password);
+        Result result = doLogin(user, password);
         if (!Result.isSuccess(result)) {
-            Integer count = (Integer)redisUtil.get("count:" + userId);
+            Integer count = (Integer) redisUtil.get("count:" + user.getUserId());
             if (count == null) {
-                redisUtil.put("count:" + userId , 1);
+                redisUtil.put("count:" + user.getUserId(), 1);
             } else {
-                redisUtil.put("count:" + userId , count + 1);
+                redisUtil.put("count:" + user.getUserId(), count + 1);
             }
             return result;
         }
-        redisUtil.delKey("count:" + userId);
-        // 生成token
-        String token = genToken(user);
-        return Result.success(user , token + result.getData());
-    }
-
-    private Result checkPre(User user) {
-        if (user == null) {
-            return Result.fail("用户不存在");
+        redisUtil.delKey("count:" + user.getUserId());
+        String token = jwtUtil.createToken(user.getUserId(), user.getId());
+        Map<String, Object> data = new HashMap<>(2);
+        data.put("token", token);
+        User safeUser = User.builder()
+                .id(user.getId())
+                .userId(user.getUserId())
+                .nickname(user.getNickname())
+                .sex(user.getSex())
+                .phone(user.getPhone())
+                .count(user.getCount())
+                .build();
+        data.put("user", safeUser);
+        String msg = "登录成功";
+        if (result.getMsg() != null) {
+            msg = String.valueOf(result.getMsg());
+        } else if (result.getData() instanceof String text) {
+            msg = text;
         }
-        return Result.success();
+        return Result.success(data, msg);
     }
-
-    private String genToken(User user){
-        return "token:" + user.getUserId() + user.getPhone();
-    }
-
 }

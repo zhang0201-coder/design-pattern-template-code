@@ -11,3 +11,7 @@ target/
 *.class
 *.log
 .DS_Store
+
+# frontend
+vue/node_modules/
+vue/dist/

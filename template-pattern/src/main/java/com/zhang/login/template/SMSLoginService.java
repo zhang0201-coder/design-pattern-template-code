@@ -1,10 +1,11 @@
 package com.zhang.login.template;
 
 import com.zhang.common.RedisUtil;
-import com.zhang.login.enums.LoginTypeEnum;
 import com.zhang.common.Result;
 import com.zhang.common.User;
 import com.zhang.common.UserMapper;
+import com.zhang.config.JwtUtil;
+import com.zhang.login.enums.LoginTypeEnum;
 import com.zhang.login.handle.LoginCheckFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -16,8 +17,12 @@ public class SMSLoginService extends LoginAbstract {
     private final UserMapper userMapper;
 
     @Autowired
-    public SMSLoginService(LoginCheckFactory loginCheckFactory, UserMapper userMapper , RedisUtil redisUtil) {
-        super(loginCheckFactory , redisUtil);
+    public SMSLoginService(
+            LoginCheckFactory loginCheckFactory,
+            UserMapper userMapper,
+            RedisUtil redisUtil,
+            JwtUtil jwtUtil) {
+        super(loginCheckFactory, redisUtil, jwtUtil);
         this.userMapper = userMapper;
     }
 
@@ -29,7 +34,7 @@ public class SMSLoginService extends LoginAbstract {
     @Override
     public Result doLogin(User user, String content) {
         if ("12345".equals(content)) {
-            return  Result.success("手机号登录成功");
+            return Result.success("手机号登录成功");
         }
         return Result.fail("验证码错误");
     }
