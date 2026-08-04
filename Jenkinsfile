@@ -1,0 +1,94 @@
+pipeline {
+    agent any
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+    tools {
+        jdk 'jdk21'
+        maven 'maven3.9.16'
+    }
+    environment {
+        BACKEND_JAR = 'template-pattern/target/template-pattern.jar'
+        IMAGE_NAME = 'template-pattern-app'
+        CONTAINER_NAME = 'template-pattern-app'
+        APP_PORT = '8080'
+        // 宿主机根目录
+        HOST_WORK = '/data/application/design-pattern-template-code'
+    }
+    stages {
+        stage('编译打包') {
+            steps {
+                script {
+                    echo "Git分支：${env.BRANCH_NAME}"
+                    echo "Git提交号：${env.GIT_COMMIT}"
+                    echo "产物Jar路径：${env.BACKEND_JAR}"
+                }
+                sh '''
+                    java -version
+                    mvn -version
+                    mvn clean package -DskipTests
+                '''
+                script {
+                    if (!fileExists(env.BACKEND_JAR)) {
+                        error("❌ 缺失产物：${env.BACKEND_JAR}")
+                    }
+                    echo "✅ Jar构建完成"
+                }
+            }
+        }
+
+        stage('复制Jar到宿主机工作目录') {
+            steps {
+                sh '''
+                    mkdir -p ${HOST_WORK}
+                    cp ${BACKEND_JAR} ${HOST_WORK}/template-pattern.jar
+                    mkdir -p ${HOST_WORK}/logs
+                '''
+            }
+        }
+
+        stage('构建Docker基础镜像') {
+            steps {
+                sh '''
+                    set -e
+                    docker build \
+                      -t ${IMAGE_NAME}:base \
+                      -f template-pattern/Dockerfile template-pattern
+                '''
+            }
+        }
+
+        stage('部署容器') {
+            steps {
+                echo "🎉 开始部署容器 ${env.CONTAINER_NAME}"
+                sh '''
+                    set -e
+                    echo "🎉停止并清理旧容器"
+                    if docker ps -a | grep -q ${CONTAINER_NAME}; then
+                        docker stop ${CONTAINER_NAME}
+                        docker rm ${CONTAINER_NAME}
+                    fi
+                    echo "🎉启动容器：挂载jar + 挂载日志目录"
+                    docker run -d \
+                      --name ${CONTAINER_NAME} \
+                      -p ${APP_PORT}:${APP_PORT} \
+                      --restart always \
+                      -v ${HOST_WORK}/template-pattern.jar:/app/app.jar \
+                      -v ${HOST_WORK}/logs:/app/logs \
+                      ${IMAGE_NAME}:base
+                '''
+            }
+        }
+    }
+    post {
+        success {
+            echo "✅ 部署完成！"
+            echo "宿主机Jar位置：${env.HOST_WORK}/template-pattern.jar"
+            echo "宿主机日志位置：${env.HOST_WORK}/logs"
+        }
+        failure {
+            echo "❌ 流水线执行失败，请查看日志"
+        }
+    }
+}

@@ -1,0 +1,13 @@
+# IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# maven编译目录
+target/
+
+# 其他常见
+*.class
+*.log
+.DS_Store
