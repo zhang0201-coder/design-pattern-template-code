@@ -20,6 +20,9 @@ public class XxlJobConfig {
     @Value("${xxl.job.executor.port}")
     private int port;
 
+    @Value("${xxl.job.executor.logpath}")
+    private String logpath;
+
     @Bean
     public XxlJobSpringExecutor xxlJobExecutor() {
         logger.info(">>>>>>>>>>> xxl-job config init.");
@@ -27,6 +30,7 @@ public class XxlJobConfig {
         xxlJobSpringExecutor.setAdminAddresses(adminAddresses);
         xxlJobSpringExecutor.setAppname(appname);
         xxlJobSpringExecutor.setPort(port);
+        xxlJobSpringExecutor.setLogPath(logpath);
         return xxlJobSpringExecutor;
     }
 
