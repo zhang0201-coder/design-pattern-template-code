@@ -16,7 +16,7 @@ pipeline {
         APP_PORT_INNER = '9999'      // ⭐yml中springboot真实端口，固定9999
         XXL_EXECUTOR_PORT = '9998'   // ⭐xxl-job执行器端口，需要调度必须映射
         HOST_WORK = '/data/application/design-pattern-template-code'
-        SPRING_PROFILES_ACTIVE = 'prod'  // Jenkins 部署使用 prod 配置
+        SPRING_PROFILES_ACTIVE = 'prod'
         FRONTEND_DIR = 'vue'
         FRONTEND_DIST = 'vue/dist'
         NGINX_HTML = '/data/soft/nginx/html'
@@ -47,18 +47,23 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    # 映射关系：容器 /var/jenkins_home <--> 宿主机 /data/soft/jenkins
                     HOST_WS=/data/soft/jenkins/workspace/design-pattern-project
                     echo "宿主机workspace路径: ${HOST_WS}"
+                    TMP_CONTAINER=tmp-vite-build
 
-                    docker run --rm \
+                    docker run -d --name ${TMP_CONTAINER} \
                         -v ${HOST_WS}/vue:/app \
                         -w /app \
                         node:24-alpine \
-                        sh -c "npm config set registry https://registry.npmmirror.com && npm install --no-cache && npm run build"
+                        sleep 300
 
-                    # 修复权限：node容器root生成dist，uid改成jenkins的1000，避免后续复制权限拒绝
+                    docker exec ${TMP_CONTAINER} sh -c "npm config set registry https://registry.npmmirror.com && npm install --no-cache && npm run build"
+
+                    docker cp ${TMP_CONTAINER}:/app/dist ${HOST_WS}/vue/
+                    docker rm -f ${TMP_CONTAINER}
+
                     chown -R 1000:1000 ${HOST_WS}/vue/dist
+                    ls -la ${HOST_WS}/vue
                 '''
             }
         }
@@ -78,7 +83,6 @@ pipeline {
                 sh '''
                     set -e
                     mkdir -p ${NGINX_HTML}
-                    # 清空旧静态资源后同步 dist，避免残留旧 hash 文件
                     find ${NGINX_HTML} -mindepth 1 -maxdepth 1 -exec rm -rf {} +
                     cp -r ${FRONTEND_DIST}/. ${NGINX_HTML}/
                     echo "✅ 前端已部署到 ${NGINX_HTML}"
@@ -103,12 +107,10 @@ pipeline {
                 echo "🎉 开始部署容器 ${env.CONTAINER_NAME}"
                 sh '''
                     set -e
-                    echo "🎉停止并清理旧容器"
                     if docker ps -a | grep -q ${CONTAINER_NAME}; then
                         docker stop ${CONTAINER_NAME}
                         docker rm ${CONTAINER_NAME}
                     fi
-                    echo "🎉启动容器：端口映射【宿主机${APP_PORT_HOST}:容器${APP_PORT_INNER}】，profile=${SPRING_PROFILES_ACTIVE}"
                     docker run -d \
                       --name ${CONTAINER_NAME} \
                       -p ${APP_PORT_HOST}:${APP_PORT_INNER} \
@@ -128,13 +130,15 @@ pipeline {
             echo "✅ 部署完成！"
             echo "Spring Profile：${env.SPRING_PROFILES_ACTIVE}"
             echo "前端静态目录：${env.NGINX_HTML}"
-            echo "前端访问（需 Nginx 已配置反代）：http://192.168.153.130/"
+            echo "前端访问：http://192.168.153.130/"
             echo "后端直连：http://192.168.153.130:${APP_PORT_HOST}"
             echo "宿主机Jar位置：${env.HOST_WORK}/template-pattern.jar"
             echo "宿主机日志位置：${env.HOST_WORK}/logs"
         }
         failure {
             echo "❌ 流水线执行失败，请查看日志"
+            # 兜底清理残留临时容器
+            sh '''docker rm -f tmp-vite-build || true'''
         }
     }
 }
