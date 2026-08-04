@@ -83,11 +83,10 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    mkdir -p ${NGINX_HTML}
-                    find ${NGINX_HTML} -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-                    cp -r ${FRONTEND_DIST}/. ${NGINX_HTML}/
-                    echo "✅ 前端已部署到 ${NGINX_HTML}"
-                    ls -la ${NGINX_HTML}
+                    rm -rf /host_nginx_html/*
+                    cp -r vue/dist/. /host_nginx_html/
+                    echo "✅ 前端文件写入宿主机Nginx目录完成"
+                    ls -la /host_nginx_html
                 '''
             }
         }
