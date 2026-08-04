@@ -15,6 +15,6 @@ xxl:
       address:
       ip:
       port: 9998   # 执行器端口，不要冲突
-      logpath: /data/logs/xxl-job
+      logpath: logs/xxl-job
       logretentiondays: 30
-    accessToken:
+    accessToken: default_token
