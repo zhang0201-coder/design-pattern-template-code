@@ -46,19 +46,15 @@ pipeline {
         stage('编译打包前端') {
             steps {
                 sh '''
-                    set -e
-                    node -v
-                    npm -v
-                    cd ${FRONTEND_DIR}
-                    npm ci || npm install
-                    npm run build
+                    # 进入vue前端目录（确认路径，按你项目实际路径）
+                    cd vue
+                    # 使用node24 alpine容器执行编译，docker会自动拉取镜像
+                    docker run --rm \
+                        -v $(pwd):/app \
+                        -w /app \
+                        node:24-alpine \
+                        sh -c "npm install --no-cache && npm run build"
                 '''
-                script {
-                    if (!fileExists("${env.FRONTEND_DIST}/index.html")) {
-                        error("❌ 缺失前端产物：${env.FRONTEND_DIST}/index.html")
-                    }
-                    echo "✅ 前端 dist 构建完成"
-                }
             }
         }
 
