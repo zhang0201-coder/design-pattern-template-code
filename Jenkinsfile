@@ -47,13 +47,18 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    echo "Jenkins工作目录: ${WORKSPACE}"
-                    # 直接挂载项目下vue文件夹到容器/app，不要依赖shell的cd
+                    # 映射关系：容器 /var/jenkins_home <--> 宿主机 /data/soft/jenkins
+                    HOST_WS=/data/soft/jenkins/workspace/design-pattern-project
+                    echo "宿主机workspace路径: ${HOST_WS}"
+
                     docker run --rm \
-                        -v ${WORKSPACE}/vue:/app \
+                        -v ${HOST_WS}/vue:/app \
                         -w /app \
                         node:24-alpine \
                         sh -c "npm config set registry https://registry.npmmirror.com && npm install --no-cache && npm run build"
+
+                    # 修复权限：node容器root生成dist，uid改成jenkins的1000，避免后续复制权限拒绝
+                    chown -R 1000:1000 ${HOST_WS}/vue/dist
                 '''
             }
         }
