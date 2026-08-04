@@ -12,8 +12,9 @@ pipeline {
         BACKEND_JAR = 'template-pattern/target/template-pattern.jar'
         IMAGE_NAME = 'template-pattern-app'
         CONTAINER_NAME = 'template-pattern-app'
-        APP_PORT = '8080'
-        // 宿主机根目录
+        APP_PORT_HOST = '9999'       // 宿主机对外开放访问端口
+        APP_PORT_INNER = '9999'      // ⭐yml中springboot真实端口，固定9999
+        XXL_EXECUTOR_PORT = '9998'   // ⭐xxl-job执行器端口，需要调度必须映射
         HOST_WORK = '/data/application/design-pattern-template-code'
     }
     stages {
@@ -69,10 +70,11 @@ pipeline {
                         docker stop ${CONTAINER_NAME}
                         docker rm ${CONTAINER_NAME}
                     fi
-                    echo "🎉启动容器：挂载jar + 挂载日志目录"
+                    echo "🎉启动容器：端口映射【宿主机${APP_PORT_HOST}:容器${APP_PORT_INNER}】"
                     docker run -d \
                       --name ${CONTAINER_NAME} \
-                      -p ${APP_PORT}:${APP_PORT} \
+                      -p ${APP_PORT_HOST}:${APP_PORT_INNER} \
+                      -p ${XXL_EXECUTOR_PORT}:${XXL_EXECUTOR_PORT} \
                       --restart always \
                       -v ${HOST_WORK}/template-pattern.jar:/app/app.jar \
                       -v ${HOST_WORK}/logs:/app/logs \
@@ -84,6 +86,7 @@ pipeline {
     post {
         success {
             echo "✅ 部署完成！"
+            echo "访问地址：http://192.168.153.130:${APP_PORT_HOST}"
             echo "宿主机Jar位置：${env.HOST_WORK}/template-pattern.jar"
             echo "宿主机日志位置：${env.HOST_WORK}/logs"
         }
