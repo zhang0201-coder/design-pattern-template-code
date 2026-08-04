@@ -47,23 +47,27 @@ pipeline {
             steps {
                 sh '''
                     set -e
-                    HOST_WS=/data/soft/jenkins/workspace/design-pattern-project
-                    echo "宿主机workspace路径: ${HOST_WS}"
                     TMP_CONTAINER=tmp-vite-build
+                    # Jenkins容器内部workspace，直接用内置变量WORKSPACE
+                    echo "Jenkins容器内WORKSPACE: ${WORKSPACE}"
 
                     docker run -d --name ${TMP_CONTAINER} \
-                        -v ${HOST_WS}/vue:/app \
+                        -v ${WORKSPACE}/vue:/app \
                         -w /app \
                         node:24-alpine \
                         sleep 300
 
+                    # 容器内执行打包
                     docker exec ${TMP_CONTAINER} sh -c "npm config set registry https://registry.npmmirror.com && npm install --no-cache && npm run build"
 
-                    docker cp ${TMP_CONTAINER}:/app/dist ${HOST_WS}/vue/
+                    # tar流：容器内打包dist，stdout输出，在Jenkins容器内直接解压到 ${WORKSPACE}/vue
+                    docker exec ${TMP_CONTAINER} tar -cf - -C /app dist | tar -xf - -C ${WORKSPACE}/vue
+
                     docker rm -f ${TMP_CONTAINER}
 
-                    chown -R 1000:1000 ${HOST_WS}/vue/dist
-                    ls -la ${HOST_WS}/vue
+                    # 修复权限 jenkins uid=1000
+                    chown -R 1000:1000 ${WORKSPACE}/vue/dist
+                    ls -la ${WORKSPACE}/vue
                 '''
             }
         }
