@@ -4,6 +4,10 @@ export function login(data) {
   return request.post('/api/login', data)
 }
 
+export function sendSmsCode(data) {
+  return request.post('/api/login/sms/send', data)
+}
+
 export function fetchUsers(params) {
   return request.get('/api/users', { params })
 }

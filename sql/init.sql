@@ -25,8 +25,8 @@ CREATE TABLE t_user (
 
 INSERT INTO t_user (user_id, password, nickname, sex, phone, count, create_user, create_time, update_user, update_time, del_flag)
 VALUES
-('123456', '123456', '张三', '男', '110', 0, 'system', NOW(), 'system', NOW(), 0),
-('234567', '123456', '张思', '男', '120', 0, 'system', NOW(), 'system', NOW(), 0),
-('345678', '123456', '张五', '女', '130', 0, 'system', NOW(), 'system', NOW(), 0),
-('456789', '123456', '张六', '女', '140', 0, 'system', NOW(), 'system', NOW(), 0),
-('56789',  '123456', '张七', '男', '150', 0, 'system', NOW(), 'system', NOW(), 0);
+('123456', '123456', '张三', '男', '13800138000', 0, 'system', NOW(), 'system', NOW(), 0),
+('234567', '123456', '张思', '男', '13800138001', 0, 'system', NOW(), 'system', NOW(), 0),
+('345678', '123456', '张五', '女', '13800138002', 0, 'system', NOW(), 'system', NOW(), 0),
+('456789', '123456', '张六', '女', '13800138003', 0, 'system', NOW(), 'system', NOW(), 0),
+('56789',  '123456', '张七', '男', '13800138004', 0, 'system', NOW(), 'system', NOW(), 0);

@@ -15,6 +15,11 @@ spring:
 jwt:
   secret: prod-design-pattern-jwt-secret-key-change-me!!
 
+sms:
+  code-ttl-minutes: 5
+  send-interval-seconds: 60
+  expose-code: false
+
 mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl

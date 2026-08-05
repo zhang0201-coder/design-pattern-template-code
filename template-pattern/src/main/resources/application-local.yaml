@@ -13,3 +13,8 @@ spring:
 
 jwt:
   secret: local-design-pattern-jwt-secret-key-32bytes!!
+
+sms:
+  code-ttl-minutes: 5
+  send-interval-seconds: 60
+  expose-code: true
