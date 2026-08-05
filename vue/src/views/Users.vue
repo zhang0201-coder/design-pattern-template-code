@@ -23,7 +23,9 @@
         <el-table-column prop="nickname" label="昵称" min-width="120" />
         <el-table-column prop="sex" label="性别" width="80" />
         <el-table-column prop="phone" label="手机号" min-width="120" />
+        <el-table-column prop="createUser" label="创建人" min-width="100" />
         <el-table-column prop="createTime" label="创建时间" min-width="170" />
+        <el-table-column prop="updateUser" label="更新人" min-width="100" />
         <el-table-column prop="updateTime" label="更新时间" min-width="170" />
         <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">

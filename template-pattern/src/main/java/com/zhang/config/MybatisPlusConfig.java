@@ -41,8 +41,9 @@ public class MybatisPlusConfig {
 
         @Override
         public void updateFill(MetaObject metaObject) {
-            strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
-            strictUpdateFill(metaObject, "updateUser", String.class, currentUser());
+            // 更新时必须覆盖已有值，strictUpdateFill 在实体从 DB 加载后会因字段非空而跳过填充
+            setFieldValByName("updateTime", LocalDateTime.now(), metaObject);
+            setFieldValByName("updateUser", currentUser(), metaObject);
         }
 
         private String currentUser() {

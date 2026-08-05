@@ -93,7 +93,12 @@ public class UserManageServiceImpl implements UserManageService {
 
     @Override
     public void delete(Long id) {
-        userMapper.deleteById(id);
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new IllegalArgumentException("用户不存在");
+        }
+        // 传入实体以触发 @TableLogic 逻辑删除，并填充 updateUser / updateTime
+        userMapper.deleteById(user);
         redisUtil.delKey(USER_DETAIL_KEY + id);
     }
 
