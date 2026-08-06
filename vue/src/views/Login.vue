@@ -4,7 +4,6 @@
       <h2>用户登录</h2>
       <el-tabs v-model="activeTab" stretch>
         <el-tab-pane label="账号登录" name="account">
-          <p class="tip">loginType=1</p>
           <el-form :model="accountForm" @keyup.enter="onAccountSubmit">
             <el-form-item label="账号">
               <el-input v-model="accountForm.username" placeholder="例如 234567" clearable />
@@ -24,7 +23,6 @@
         </el-tab-pane>
 
         <el-tab-pane label="手机号登录" name="sms">
-          <p class="tip">loginType=2，本地环境验证码会在发送后提示</p>
           <el-form :model="smsForm" @keyup.enter="onSmsSubmit">
             <el-form-item label="手机号">
               <el-input v-model="smsForm.username" placeholder="请输入手机号" clearable />
@@ -166,13 +164,6 @@ onUnmounted(() => {
 h2 {
   margin: 0 0 8px;
   text-align: center;
-}
-
-.tip {
-  margin: 0 0 16px;
-  text-align: center;
-  color: #888;
-  font-size: 13px;
 }
 
 .code-row {

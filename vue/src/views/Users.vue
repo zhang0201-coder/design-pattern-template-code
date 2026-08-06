@@ -23,12 +23,9 @@
         <el-table-column prop="nickname" label="昵称" min-width="120" />
         <el-table-column prop="sex" label="性别" width="80" />
         <el-table-column prop="phone" label="手机号" min-width="120" />
-        <el-table-column prop="createUser" label="创建人" min-width="100" />
-        <el-table-column prop="createTime" label="创建时间" min-width="170" />
-        <el-table-column prop="updateUser" label="更新人" min-width="100" />
-        <el-table-column prop="updateTime" label="更新时间" min-width="170" />
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
+            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
             <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
             <el-button link type="danger" @click="onDelete(row)">删除</el-button>
           </template>
@@ -47,6 +44,23 @@
         />
       </div>
     </el-card>
+
+    <el-dialog v-model="detailVisible" title="用户详情" width="520px">
+      <el-descriptions v-loading="detailLoading" :column="1" border>
+        <el-descriptions-item label="ID">{{ detailData.id ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="账号">{{ detailData.userId ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="昵称">{{ detailData.nickname ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="性别">{{ detailData.sex ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="手机号">{{ detailData.phone ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="创建人">{{ detailData.createUser ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ detailData.createTime ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="更新人">{{ detailData.updateUser ?? '-' }}</el-descriptions-item>
+        <el-descriptions-item label="更新时间">{{ detailData.updateTime ?? '-' }}</el-descriptions-item>
+      </el-descriptions>
+      <template #footer>
+        <el-button @click="detailVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
 
     <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑用户' : '新增用户'" width="480px">
       <el-form :model="form" label-width="80px">
@@ -81,7 +95,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { createUser, deleteUser, fetchUsers, updateUser } from '../api/user'
+import { createUser, deleteUser, fetchUserDetail, fetchUsers, updateUser } from '../api/user'
 import { useUserStore } from '../stores/user'
 
 const router = useRouter()
@@ -92,6 +106,9 @@ const saving = ref(false)
 const tableData = ref([])
 const total = ref(0)
 const dialogVisible = ref(false)
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref({})
 const isEdit = ref(false)
 const editingId = ref(null)
 
@@ -139,6 +156,18 @@ function resetForm() {
   form.nickname = ''
   form.sex = '男'
   form.phone = ''
+}
+
+async function openDetail(row) {
+  detailVisible.value = true
+  detailLoading.value = true
+  detailData.value = {}
+  try {
+    const res = await fetchUserDetail(row.id)
+    detailData.value = res.data || {}
+  } finally {
+    detailLoading.value = false
+  }
 }
 
 function openCreate() {
